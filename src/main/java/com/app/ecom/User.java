@@ -4,8 +4,7 @@ import lombok.Data;
 
 @Data
 public class User {
-
-    private int id;
+    private Long id;
     private String firstname;
     private String lastname;
 }

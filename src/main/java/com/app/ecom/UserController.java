@@ -1,28 +1,45 @@
 package com.app.ecom;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/api/users")
 public class UserController {
 
     private final UserService userService;
 
-    @GetMapping("/api/users")
-    public List<User> getAllUser(){
-        return userService.fetchAllUser();
+    @GetMapping
+    public ResponseEntity<List<User>> getAllUser(){
+        return new ResponseEntity<>(userService.fetchAllUser(),
+                HttpStatus.OK) ;
     }
 
-    @PostMapping("/api/users")
-    public String CreateUser(@RequestBody User user){
+    @GetMapping("/{id}")
+    public ResponseEntity<User> getUser(@PathVariable Long id){
+        return userService.fetchUser(id)
+                .map(ResponseEntity::ok)
+                .orElseGet(()-> new ResponseEntity<>(HttpStatus.NOT_FOUND));
+    }
+
+    @PostMapping
+    public ResponseEntity<String> CreateUser(@RequestBody User user){
         userService.addUser(user);
-        return "User Added Successfully";
+        return new ResponseEntity<>("User Added Successfully",
+                HttpStatus.OK);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<String> updateUser(@PathVariable Long id,
+                                             @RequestBody User updatedUser){
+        boolean update = userService.updateUser(id, updatedUser);
+        if(update)
+            return ResponseEntity.ok("User Updated Successfully");
+        return ResponseEntity.notFound().build();
     }
 }
