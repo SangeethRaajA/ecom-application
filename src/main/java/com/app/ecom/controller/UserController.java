@@ -1,7 +1,8 @@
 package com.app.ecom.controller;
 
+import com.app.ecom.dto.UserRequestDTO;
+import com.app.ecom.dto.UserResponseDTO;
 import com.app.ecom.service.UserService;
-import com.app.ecom.model.User;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,29 +18,29 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public ResponseEntity<List<User>> getAllUser(){
+    public ResponseEntity<List<UserResponseDTO>> getAllUser(){
         return new ResponseEntity<>(userService.fetchAllUser(),
                 HttpStatus.OK) ;
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id){
+    public ResponseEntity<UserResponseDTO> getUser(@PathVariable Long id){
         return userService.fetchUser(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(()-> new ResponseEntity<>(HttpStatus.NOT_FOUND));
     }
 
     @PostMapping
-    public ResponseEntity<String> CreateUser(@RequestBody User user){
-        userService.addUser(user);
+    public ResponseEntity<String> CreateUser(@RequestBody UserRequestDTO userRequestDTO){
+        userService.addUser(userRequestDTO);
         return new ResponseEntity<>("User Added Successfully",
                 HttpStatus.OK);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<String> updateUser(@PathVariable Long id,
-                                             @RequestBody User updatedUser){
-        boolean update = userService.updateUser(id, updatedUser);
+                                             @RequestBody UserRequestDTO updatedUserRequestDTO){
+        boolean update = userService.updateUser(id, updatedUserRequestDTO);
         if(update)
             return ResponseEntity.ok("User Updated Successfully");
         return ResponseEntity.notFound().build();
