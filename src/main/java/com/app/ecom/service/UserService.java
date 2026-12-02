@@ -1,42 +1,37 @@
-package com.app.ecom;
+package com.app.ecom.service;
 
+import com.app.ecom.repository.UserRepository;
+import com.app.ecom.model.User;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@AllArgsConstructor
 public class UserService {
 
-    private final List<User> userList = new ArrayList<>();
-    private Long nextId = 1L;
+    private final UserRepository userRepository;
 
     public List<User> fetchAllUser(){
-        return userList;
+        return userRepository.findAll();
     }
 
     public void addUser(User user){
-        user.setId(nextId++);
-        userList.add(user);
+        userRepository.save(user);
     }
 
-
     public Optional<User> fetchUser(Long id) {
-
-        return userList.stream()
-                .filter(user -> user.getId()
-                        .equals(id))
-                        .findFirst();
+        return userRepository.findById(id);
     }
 
     public boolean updateUser(Long id  , User updatedUser){
-        return userList.stream()
-                .filter(user -> user.getId().equals(id))
-                .findFirst()
+        return userRepository.findById(id)
                 .map(existingUser -> {
                     existingUser.setFirstname(updatedUser.getFirstname());
                     existingUser.setLastname(updatedUser.getLastname());
+                    userRepository.save(existingUser);
                     return true;
                 }).orElse(false);
     }
